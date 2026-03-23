@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MiniMax Control • Sign In</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body class="login-shell">
+    <main class="login-card glass-panel">
+      <div class="eyebrow">Secure Agent Access</div>
+      <h1>MiniMax Command Deck</h1>
+      <p class="muted">
+        Authenticate to access the protected AI dashboard and route prompts to your MiniMax Docker agent.
+      </p>
+
+      {{error_block}}
+
+      <form method="post" class="login-form" action="/login">
+        <label>
+          Username
+          <input type="text" name="username" placeholder="Enter your username" required />
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" placeholder="Enter your password" required />
+        </label>
+        <button type="submit" class="primary-btn">Enter dashboard</button>
+      </form>
+
+      <div class="login-hint">
+        Update <code>APP_USERNAME</code>, <code>APP_PASSWORD</code>, and <code>APP_SECRET_KEY</code> before production deployment.
+      </div>
+    </main>
+  </body>
+</html>

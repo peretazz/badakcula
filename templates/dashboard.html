@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MiniMax Control • Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body class="dashboard-shell">
+    <div class="dashboard-grid">
+      <aside class="glass-panel sidebar">
+        <div>
+          <div class="eyebrow">Authenticated Session</div>
+          <h1>MiniMax AI Agent</h1>
+          <p class="muted">A private operator dashboard for sophisticated, real-time conversations.</p>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="stat-card">
+            <span>Signed in as</span>
+            <strong>{{username}}</strong>
+          </div>
+          <div class="stat-card">
+            <span>Agent endpoint</span>
+            <strong>{{minimax_url}}</strong>
+          </div>
+          <div class="stat-card">
+            <span>Model label</span>
+            <strong>{{minimax_model}}</strong>
+          </div>
+        </div>
+
+        <form method="post" action="/logout">
+          <button type="submit" class="secondary-btn">Sign out</button>
+        </form>
+      </aside>
+
+      <main class="glass-panel chat-panel">
+        <header class="chat-header">
+          <div>
+            <div class="eyebrow">Agent Console</div>
+            <h2>Sleek conversational interface</h2>
+          </div>
+          <div class="status-pill">Online via Docker :10000</div>
+        </header>
+
+        <section id="chat-log" class="chat-log">
+          <article class="message assistant">
+            <div class="message-role">MiniMax</div>
+            <p>Welcome back. Your secure dashboard is ready. Ask me anything to begin.</p>
+          </article>
+        </section>
+
+        <form id="chat-form" class="composer">
+          <textarea id="prompt" rows="3" placeholder="Type a prompt for your MiniMax agent..." required></textarea>
+          <div class="composer-actions">
+            <span class="muted small">The dashboard proxies requests to your configured MiniMax endpoint.</span>
+            <button type="submit" class="primary-btn">Send prompt</button>
+          </div>
+        </form>
+      </main>
+    </div>
+
+    <script>
+      const chatForm = document.getElementById('chat-form');
+      const promptInput = document.getElementById('prompt');
+      const chatLog = document.getElementById('chat-log');
+      const history = [];
+
+      function appendMessage(role, content) {
+        history.push({ role, content });
+        const article = document.createElement('article');
+        article.className = `message ${role}`;
+        article.innerHTML = `<div class="message-role">${role === 'user' ? 'You' : 'MiniMax'}</div><p></p>`;
+        article.querySelector('p').textContent = content;
+        chatLog.appendChild(article);
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      chatForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const message = promptInput.value.trim();
+        if (!message) return;
+
+        appendMessage('user', message);
+        promptInput.value = '';
+
+        const thinking = document.createElement('article');
+        thinking.className = 'message assistant loading';
+        thinking.innerHTML = '<div class="message-role">MiniMax</div><p>Thinking…</p>';
+        chatLog.appendChild(thinking);
+        chatLog.scrollTop = chatLog.scrollHeight;
+
+        try {
+          const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message, history }),
+          });
+          const payload = await response.json();
+          thinking.remove();
+
+          if (!response.ok) {
+            appendMessage('assistant', payload.error || 'The agent returned an unexpected error.');
+            return;
+          }
+
+          appendMessage('assistant', payload.reply);
+        } catch (error) {
+          thinking.remove();
+          appendMessage('assistant', `Network error: ${error.message}`);
+        }
+      });
+    </script>
+  </body>
+</html>
